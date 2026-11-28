@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneBanc day dashboard · clickable prototype</title>
+<meta name="description" content="A OneBanc home screen that changes through the day: a daily spending allowance, timely nudges, and a savings league with colleagues. Clickable prototype.">
+<meta property="og:title" content="OneBanc day dashboard · clickable prototype">
+<meta property="og:description" content="A OneBanc home screen that changes through the day: a daily spending allowance, timely nudges, and a savings league with colleagues.">
+<meta name="theme-color" content="#F2F3F6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Ccircle cx='8' cy='13.5' r='6' stroke='%23C59A3D' stroke-width='3.4' fill='none'/%3E%3Ccircle cx='20.5' cy='13.5' r='6' stroke='%23A3A7AC' stroke-width='3.4' fill='none'/%3E%3Cpath d='M14.5 13.5V2.5' stroke='%23A3A7AC' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <aside class="side" aria-label="Prototype controls">
+    <div>
+      <h1>OneBanc day dashboard</h1>
+      <p class="intro" style="margin-top:12px">A OneBanc home screen that changes through the day: a daily spending allowance, timely nudges, and a savings league with colleagues. Pick a time, then use the screen as you would on a phone.</p>
+    </div>
+    <div>
+      <div class="k">Time of day</div>
+      <div class="seg" role="group" aria-label="Time of day">
+        <button data-a="time:9">9:00 AM</button>
+        <button data-a="time:14">2:00 PM</button>
+        <button data-a="time:17">5:00 PM</button>
+        <button data-a="time:22">10:30 PM</button>
+      </div>
+    </div>
+    <div class="steps-wrap">
+      <div class="k">The flow</div>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <button class="link" data-a="reset">Start over</button>
+    <p class="about"><b>About this prototype.</b> Design concept made for a OneBanc internship assignment, not an official OneBanc product. Riya, her colleagues and every amount are made up. Keys 1–4 switch the time of day.</p>
+  </aside>
+
+  <div class="phone" id="phone" data-time="9" aria-live="polite"></div>
+</div>
+
+<script>
+const I = {
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  train:'<rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><path d="M8 15h.01"/><path d="M16 15h.01"/>',
+  coffee:'<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+  zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+  arrows:'<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+  scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  chev:'<path d="m9 18 6-6-6-6"/>',
+  left:'<path d="m15 18-6-6 6-6"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'
+};
+const ic=(k,s=20,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const rs=n=>'₹'+Math.abs(n).toLocaleString('en-IN');
+const LOGO=`<svg width="30" height="22" viewBox="0 0 30 22" aria-label="OneBanc"><circle cx="8" cy="13.5" r="6" stroke="#C59A3D" stroke-width="3.4" fill="none"/><circle cx="20.5" cy="13.5" r="6" stroke="#A3A7AC" stroke-width="3.4" fill="none"/><path d="M14.5 13.5V2.5" stroke="#A3A7AC" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+const SYS=`<svg width="66" height="12" viewBox="0 0 66 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y=".5" width="3" height="11.5" rx="1" fill="currentColor"/><path d="M30 3.2a8 8 0 0 1 10.4 0M32 5.6a5 5 0 0 1 6.4 0M34 8a2 2 0 0 1 2.4 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="44.5" y=".5" width="19" height="11" rx="3" stroke="currentColor" fill="none" opacity=".4"/><rect x="46" y="2" width="13" height="8" rx="1.6" fill="currentColor"/></svg>`;
+
+const ALLOW=1380, BASE_XP=536, NEHA_XP=548, GOAL=40000, GOAL_NOW=28500;
+const initial=()=>({time:9,screen:'home',sheet:null,toppedUp:false,chaiPaid:false,topup:200,splitSent:false,people:{K:true,N:true,A:true},capSet:false,save:340,closed:false,reminded:false,commute:'metro',savedAmt:0,nightSaved:false,quiet:true,prefs:{boost:true,c9:true,c14:true,c17:true,c22:true,rank:true,lock:true}});
+const TIMES={9:'9:00',14:'2:00',17:'5:00',22:'10:30'};const HASH={9:'morning',14:'afternoon',17:'evening',22:'night'};
+function goalNow(){return GOAL_NOW+(S.closed?S.savedAmt:0)+(S.nightSaved?60:0)}
+function myXp(){return BASE_XP+(S.closed?xpFor(S.savedAmt):0)+(S.nightSaved?6:0)}
+let S=initial();
+const $phone=document.getElementById('phone');
+
+function morningLeft(){return ALLOW-(S.toppedUp?40:0)-(S.chaiPaid?60:0)}
+function ring(p){return `<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p*100)}" aria-label="Share of today left"><i style="width:${p*100}%"></i></div>`}
+function topBar(dot){return `<div class="top"><div class="brand">${LOGO}<span>Fri, 27 Nov</span></div><div class="row" style="gap:10px"><button class="icon-btn" data-a="toast:Notifications are outside this prototype" aria-label="Notifications">${ic('bell')}${dot?'<span class="dot"></span>':''}</button><div class="avatar" style="background:#7C4A2D" aria-label="Riya">R</div></div></div>`}
+function greet(_,h,p){return `<div class="greet"><h2>${h}</h2><p>${p}</p></div>`}
+function linkRow(tile,t1,t2,action,tileCls='gold'){return `<button class="card tap row" data-a="${action}" style="padding:14px 16px"><div class="tile ${tileCls}">${ic(tile)}</div><div class="grow"><div class="t1">${t1}</div><div class="t2">${t2}</div></div><span class="chev">${ic('chev',18)}</span></button>`}
+function txn(k,cls,t1,t2,amt,pos,tag){return `<div class="row" style="padding:10px 0"><div class="tile ${cls}">${ic(k)}</div><div class="grow"><div class="t1" style="font-weight:500">${t1}</div><div class="t2">${t2}</div></div><div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="amt ${pos?'pos':''}">${amt}</span>${tag||''}</div></div>`}
+const sep='<div class="divider"></div>';
+
+/* ---------------- 9:00 ---------------- */
+function morning(){
+  const left=morningLeft(), p=left/ALLOW;
+  const metro = S.toppedUp
+    ? `<div class="row"><div class="tile mint">${ic('check')}</div><div class="grow"><div class="t1">Metro card topped up</div><div class="t2">₹${238+(S.topup-200)} on the card. ₹40 counts today.</div></div></div>`
+    : `<div class="row"><div class="tile acc">${ic('train',22)}</div><div class="grow"><div class="t1">Metro card is at ₹38</div><div class="t2">One ride costs ₹40. Top up before you reach Sikanderpur.</div></div></div>
+       <div class="row" style="gap:10px"><button class="btn btn-primary grow" data-a="sheet:topup">Top up ₹200</button><button class="btn btn-secondary" data-a="sheet:topup">Choose amount</button></div>`;
+  const chai = S.chaiPaid
+    ? `<div class="row"><div class="tile">${ic('coffee')}</div><div class="grow"><div class="t1">Chai Point</div><div class="t2">Paid ₹60 at 9:14 AM</div></div><span class="tag mint">Paid</span></div>`
+    : `<div class="row"><div class="tile">${ic('coffee')}</div><div class="grow"><div class="t1">Your usual at Chai Point</div><div class="t2">Weekdays around 9:15</div></div><button class="btn btn-soft" data-a="chai">Pay ₹60</button></div>`;
+  return `<div class="view">
+  ${topBar()}
+  ${greet('9:00 · Morning plan','Good morning, Riya.','Here is what you can spend today and what is coming up.')}
+  <section class="card hero" aria-label="Daily allowance">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div class="stack" style="gap:6px"><span class="label">${left===ALLOW?'Safe to spend today':'Left for today'}</span><div class="big">${rs(left)}${left===ALLOW?'':'<span class="of">of ₹1,380</span>'}</div><span class="t2">Refilled at 6:00 AM</span></div>
+      ${ring(p,'var(--acc)','#F4E7DA',`<b>${Math.round(p*100)}%</b><span>left</span>`)}
+    </div>
+    ${sep}
+    <div class="stats"><div><b>₹9,400</b><span>Balance</span></div><div><b>₹1,860</b><span>Bills set aside</span></div><div><b>₹2,000</b><span>Cushion</span></div><div><b>4 days</b><span>To payday</span></div></div>
+  </section>
+  ${linkRow('trophy','6-day streak · 4th in Gold League','Yesterday you saved ₹540 to Goa Trip','go:league')}
+  <div class="quick">
+    <button data-a="toast:Scan & pay is outside this prototype"><span class="q">${ic('scan',24)}</span>Scan & pay</button>
+    <button data-a="toast:Paying a contact is outside this prototype"><span class="q">${ic('send',22)}</span>Pay contact</button>
+    <button data-a="toast:Bill payments are outside this prototype"><span class="q">${ic('receipt',22)}</span>Pay bills</button>
+    <button data-a="toast:Transfers are outside this prototype"><span class="q">${ic('arrows',22)}</span>Transfer</button>
+  </div>
+  <h3 class="sec">Before you leave</h3>
+  <section class="card stack">${metro}${sep}${chai}</section>
+  <h3 class="sec">Today</h3>
+  <section class="card tl" style="padding:6px 18px">
+    <div class="row"><span class="when" style="color:var(--acc)">1:00 PM</span><div class="tile acc">${ic('utensils',16)}</div><div class="grow"><div class="t1" style="font-size:14px">Team lunch</div><div class="t2">You usually spend about ₹320.</div></div></div>${sep}
+    <div class="row"><span class="when">6:30 PM</span><div class="tile">${ic('moon',16)}</div><div class="grow"><div class="t1" style="font-size:14px">Friday evening</div><div class="t2">Your highest-spend time of the week. We check in at 5.</div></div></div>${sep}
+    <div class="row"><span class="when">Sun</span><div class="tile">${ic('zap',16)}</div><div class="grow"><div class="t1" style="font-size:14px">Electricity bill · ₹1,860</div><div class="t2">Set aside. Autopay is on.</div></div></div>
+  </section>
+  </div>`;
+}
+
+/* ---------------- 2:00 ---------------- */
+function midday(){
+  const segs=[['Lunch share',290,'#295C00'],['Pharmacy',200,'#6FAE3F'],['Chai',60,'#A9D18A'],['Metro',40,'#CFE3BF']];
+  const n=Object.values(S.people).filter(Boolean).length;
+  const split = S.splitSent
+    ? `<section class="card row"><div class="tile mint">${ic('check')}</div><div class="grow"><div class="t1">Requests sent for ₹${(290*n).toLocaleString('en-IN')}</div><div class="t2">0 of ${n} paid so far. We will tell you when they pay.</div></div></section>`
+    : `<section class="card stack" style="border:1.5px solid var(--green)">
+        <div class="row"><div class="tile acc">${ic('utensils',22)}</div><div class="grow"><div class="t1">Split the team lunch</div><div class="t2">You paid ₹1,160 at Burma Burma. Only your ₹290 share counts today.</div></div></div>
+        <div class="row people"><div class="faces"><div class="avatar sm" style="background:#3D6B9E">K</div><div class="avatar sm" style="background:#B0507A">N</div><div class="avatar sm" style="background:#B88326">A</div></div><span class="grow" style="font-size:13px;font-weight:500">Kabir, Neha and Arjun · ₹290 each</span></div>
+        <div class="row" style="gap:10px"><button class="btn btn-primary grow" data-a="sheet:split">Request ₹870</button><button class="btn btn-secondary" data-a="sheet:split">Edit split</button></div>
+      </section>`;
+  return `<div class="view">
+  ${topBar(true)}
+  ${greet('2:00 · Midday check-in','Good afternoon, Riya.','Lunch is done and you are on track. One thing needs you.')}
+  <section class="card hero" aria-label="Daily allowance">
+    <div class="row" style="justify-content:space-between">
+      <div class="stack" style="gap:6px"><span class="label">Left for today</span><div class="big">₹790<span class="of">of ₹1,380</span></div><span class="t2">₹180 ahead of a usual Friday</span></div>
+      ${ring(.57,'var(--acc)','#E4EEE0','<b>57%</b><span>left</span>')}
+    </div>
+    ${sep}
+    <span class="label">Spent ₹590</span>
+    <div class="bar">${segs.map(([l,v,c])=>`<i style="background:${c};flex:${v}"></i>`).join('')}</div>
+    <div class="legend">${segs.map(([l,v,c])=>`<span><i style="background:${c}"></i>${l} ₹${v}</span>`).join('')}</div>
+  </section>
+  <h3 class="sec">Needs you</h3>
+  ${split}
+  ${linkRow('trophy','Neha is 12 XP ahead for 3rd','Keep ₹400 unspent by midnight to pass her','go:league')}
+  <section class="card row" style="padding:14px 16px"><div class="tile">${ic('moon')}</div><div class="grow"><div class="t1">Friday evenings cost you 2.1× more</div><div class="t2">${S.capSet?'Evening cap set to ₹500':'Mostly cabs and dinner'}</div></div>${S.capSet?`<span class="tag mint">Set</span>`:`<button class="btn btn-soft" data-a="cap">Set a cap</button>`}</section>
+  <h3 class="sec">Today so far</h3>
+  <section class="card" style="padding:6px 18px">
+    ${txn('utensils','acc','Burma Burma','1:32 PM · Team lunch','−₹1,160',false,`<span class="tag">${S.splitSent?'Requested':'Split pending'}</span>`)}${sep}
+    ${txn('bag','','Myntra refund','12:10 PM · Back to balance','+₹1,299',true)}${sep}
+    ${txn('pill','','Apollo Pharmacy','11:05 AM','−₹200')}${sep}
+    ${txn('coffee','','Chai Point','9:14 AM','−₹60')}${sep}
+    ${txn('train','','Metro top-up','8:51 AM','−₹200',false,'<span class="tag mint">₹40 today</span>')}
+  </section>
+  </div>`;
+}
+
+/* ---------------- 5:00 ---------------- */
+const LEFT_EVE=640;
+function xpFor(save){return Math.round(save/10)}
+function evening(){
+  const keep=LEFT_EVE-S.save, xp=xpFor(S.save), passes=BASE_XP+xp>NEHA_XP;
+  const goalPct=Math.floor((GOAL_NOW+S.save)/GOAL*100);
+  const hero = S.closed
+    ? `<section class="card hero dark" aria-label="Day closed">
+        <div class="row" style="justify-content:space-between">
+          <div class="stack" style="gap:6px"><span class="label">Day closed</span><div class="big">${rs(S.savedAmt)}<span class="of">saved</span></div><span class="t2" style="color:rgba(255,255,255,.62)">${rs(LEFT_EVE-S.savedAmt)} left for tonight</span></div>
+          ${ring(1,'#F09A78','rgba(255,255,255,.12)',`<b style="color:#fff">${ic('check',22,2.4)}</b>`)}
+        </div>
+        <button class="btn btn-light block" data-a="undo">Undo and keep it all</button>
+      </section>`
+    : `<section class="card hero dark" aria-label="Close your day">
+        <div class="row" style="justify-content:space-between">
+          <div class="stack" style="gap:6px"><span class="label">Left for today</span><div class="big">₹640<span class="of">of ₹1,380</span></div><span class="t2" style="color:rgba(255,255,255,.62)">Decide what to keep for tonight</span></div>
+          ${ring(.46,'#F09A78','rgba(255,255,255,.12)','<b style="color:#fff">46%</b><span>left</span>')}
+        </div>
+        <div class="divider"></div>
+        <div class="split-vals"><div><span class="label">Keep for tonight</span><b id="keep">${rs(keep)}</b></div><div class="save" style="text-align:right"><span class="label">Save now</span><b id="save">${rs(S.save)}</b></div></div>
+        <input type="range" min="0" max="640" step="20" value="${S.save}" id="slider" aria-label="Amount to save now" style="--p:${keep/LEFT_EVE*100}%">
+        <span class="t2" id="reward" style="color:rgba(255,255,255,.78)">${rewardLine(S.save)}</span>
+        <button class="btn btn-light block" data-a="close" id="closeBtn" style="height:50px">${S.save?`Save ${rs(S.save)} to Goa Trip`:'Keep it all for tonight'}</button>
+        <p class="fine">Anything left at midnight is saved automatically.</p>
+      </section>`;
+  return `<div class="view">
+  ${topBar()}
+  ${greet('5:00 · Evening wind-down','Good evening, Riya.','Plan tonight and save what is left.')}
+  ${hero}
+  <h3 class="sec">Getting home</h3>
+  <section class="card stack">
+    <div class="opts" role="group" aria-label="Way home">
+      <button class="opt" aria-pressed="${S.commute==='cab'}" data-a="commute:cab"><span class="row" style="justify-content:space-between;width:100%">${ic('car',22)}</span><span class="t2">Cab now</span><span class="p">₹340</span><span class="warn">1.4× surge</span><span class="t2">38 min</span></button>
+      <button class="opt" aria-pressed="${S.commute==='metro'}" data-a="commute:metro"><span class="row" style="justify-content:space-between;width:100%;color:var(--green)">${ic('train',22)}<span class="tag mint">Saves ₹300</span></span><span class="t2">Metro</span><span class="p">₹40</span><span class="good">Next train 5:42</span><span class="t2">41 min door to door</span></button>
+    </div>
+    <span class="t2" style="color:${S.commute==='metro'?'var(--green)':'var(--muted)'};font-weight:500">${S.commute==='metro'?'The metro leaves ₹300 more for tonight.':'A cab now uses ₹340 of tonight’s ₹'+keep+'.'}</span>
+  </section>
+  ${S.closed&&BASE_XP+xpFor(S.savedAmt)>NEHA_XP?linkRow('trophy','3rd in Gold League','You passed Neha. Top 3 move up on Sunday.','go:league'):linkRow('trophy','4th in Gold League',S.closed?'Save a little more tomorrow to pass Neha':'Save ₹140 or more tonight to pass Neha','go:league')}
+  <section class="card stack">
+    <div class="row"><div class="tile mint">${ic('users')}</div><div class="grow"><div class="t1">Lunch split: 2 of 3 paid</div><div class="t2">Kabir and Arjun sent ₹580. Neha’s ₹290 is pending.</div></div></div>
+    ${S.reminded?`<div class="row t2" style="color:var(--green);font-weight:500;gap:6px">${ic('check',16,2.4)} Reminder sent to Neha</div>`:`<button class="btn btn-secondary block" data-a="remind">Send Neha a reminder</button>`}
+  </section>
+  <h3 class="sec">Tomorrow</h3>
+  <section class="card" style="padding:6px 18px">
+    <div class="row" style="padding:12px 0"><div class="tile acc">${ic('calendar')}</div><div class="grow"><div class="t1">Saturday allowance · ₹1,520</div><div class="t2">Includes ₹140 you saved this week</div></div></div>${sep}
+    <div class="row" style="padding:12px 0"><div class="tile">${ic('zap')}</div><div class="grow"><div class="t1">Electricity autopays Sunday</div><div class="t2">₹1,860 is already set aside</div></div></div>
+  </section>
+  </div>`;
+}
+function rewardLine(save){if(!save)return 'Nothing saved tonight. Your streak ends at 6 days.';const xp=xpFor(save);const g=Math.floor((GOAL_NOW+save)/GOAL*100);return `+${xp} XP · 7-day streak · Goa Trip ${g}%${BASE_XP+xp>NEHA_XP?' · moves you to 3rd':''}`}
+
+/* ---------------- league ---------------- */
+function league(){
+  let rows=[['Kabir','K','#3D6B9E',640,'92%'],['Ishaan','I','#2E8C7A',590,'88%'],['Neha','N','#B0507A',548,'81%'],['You','R','#7C4A2D',myXp(),'79%'],['Arjun','A','#B88326',501,'74%']].sort((a,b)=>b[3]-a[3]);
+  return `<div class="view">
+  <div class="top"><button class="back" data-a="go:home">${ic('left',20,2)} Home</button><span class="label">Week 48 · ends Sunday</span></div>
+  <div class="greet"><h2>Gold League</h2><p>The top 3 move up to Platinum on Sunday. The bottom 2 move down.</p></div>
+  <section class="card" style="padding:12px">
+    ${rows.map(([n,ch,c,xp,pct],i)=>{const me=n==='You';return `${i===3?'<div class="zone">Promotion zone ends here</div>':''}<div class="rank ${me?'me':''}"><span class="no ${i<3?'top':''}">${i+1}</span><div class="avatar sm" style="background:${c}">${ch}</div><div class="grow"><div class="t1" style="font-weight:${me?700:500}">${n}</div><div class="t2">${me&&S.time===17&&!S.closed?'Save ₹140 or more tonight to pass Neha':(me&&S.closed?(S.nightSaved?'85%':'84%'):pct)+' of allowance saved'}</div></div><span class="amt">${xp} XP</span></div>`}).join('')}
+  </section>
+  <section class="card row" style="padding:14px 16px"><div class="tile gold">${ic('trophy')}</div><div class="grow t2" style="color:var(--ink-2)">Ranked by the share of your allowance you save, never by rupee amount. Only people you invite can see it.</div></section>
+  <section class="card stack"><div class="t1">How you earn XP</div>
+    <div class="row t2" style="gap:10px">${ic('check',16,2.2)}<span class="grow">1 XP for every ₹10 you save from your allowance</span></div>
+    <div class="row t2" style="gap:10px">${ic('flame',16,2)}<span class="grow">A streak day when you save anything at all</span></div>
+    <div class="row t2" style="gap:10px">${ic('plane',16,2)}<span class="grow">Savings go to the goal you choose</span></div>
+  </section>
+  </div>`;
+}
+
+/* ---------------- 10:30 PM ---------------- */
+function night(){
+  const left=S.nightSaved?0:60, total=S.savedAmt+(S.nightSaved?60:0);
+  const hero=S.nightSaved
+    ? `<section class="card hero" aria-label="Day closed">
+        <div class="row"><div class="stack" style="gap:6px"><span class="label">Friday closed</span><div class="big">${rs(total)}<span class="of">saved today</span></div><span class="t2">Goa Trip is at ${Math.floor(goalNow()/GOAL*100)}%</span></div>${ring(1)}</div>
+      </section>`
+    : `<section class="card hero" aria-label="Left from tonight">
+        <div class="row"><div class="stack" style="gap:6px"><span class="label">Left from tonight</span><div class="big">₹60<span class="of">of ₹300</span></div><span class="t2">Saves itself to Goa Trip at midnight</span></div>${ring(.2)}</div>
+        <button class="btn btn-primary block" data-a="sheet:nightsave">Save ₹60 now</button>
+      </section>`;
+  return `<div class="view">
+  ${topBar()}
+  ${greet(0,'Good night, Riya.','Friday is nearly done. Here is how it went.')}
+  ${hero}
+  <section class="card" aria-label="Friday in numbers"><div class="stats"><div><b>₹980</b><span>Spent</span></div><div><b>${rs(total)}</b><span>Saved</span></div><div><b>${rs(left)}</b><span>Left</span></div><div><b>7 days</b><span>Streak</span></div></div></section>
+  <h3 class="sec">Since 5 PM</h3>
+  <section class="card" style="padding:6px 18px">
+    ${txn('utensils','','Social, Cyber Hub','8:15 PM · Dinner','−₹240',false,'<span class="tag mint">Within tonight</span>')}${sep}
+    ${txn('users','mint','Neha paid you','7:10 PM · Lunch split','+₹290',true,'<span class="tag mint">Settled</span>')}${sep}
+    ${txn('train','','Metro home','5:42 PM · Instead of a cab','₹0',false,'<span class="tag mint">Saved ₹300</span>')}
+  </section>
+  ${linkRow('trophy',myXp()>NEHA_XP?'3rd in Gold League':'4th in Gold League','2 days left this week. Kabir leads with 640 XP.','go:league')}
+  <section class="card row" style="padding:14px 16px"><div class="tile acc">${ic('moon')}</div><div class="grow"><div class="t1">Quiet hours</div><div class="t2">${S.quiet?'No alerts until 8:00 AM, except payments':'Alerts stay on overnight'}</div></div><button class="switch" role="switch" aria-checked="${S.quiet}" aria-label="Quiet hours" data-a="quiet"></button></section>
+  <h3 class="sec">Tomorrow</h3>
+  <section class="card tl" style="padding:6px 18px">
+    <div class="row"><span class="when">6:00 AM</span><div class="tile acc">${ic('calendar',16)}</div><div class="grow"><div class="t1" style="font-size:14px">Saturday allowance · ₹1,520</div><div class="t2">Includes a ₹140 weekend boost.</div></div></div>${sep}
+    <div class="row"><span class="when">9:00 AM</span><div class="tile">${ic('target',16)}</div><div class="grow"><div class="t1" style="font-size:14px">Morning plan</div><div class="t2">Your Saturday, ready when you wake up.</div></div></div>
+  </section>
+  </div>`;
+}
+
+/* ---------------- goals ---------------- */
+function goals(){
+  const now=goalNow(), pct=now/GOAL*100, weekly=Math.ceil((GOAL-now)/11/10)*10;
+  const days=[['M',210],['T',180],['W',150],['T',540],['F',(S.closed?S.savedAmt:0)+(S.nightSaved?60:0)],['S',0],['S',0]];const max=600;
+  const week=days.reduce((a,d)=>a+d[1],0);
+  return `<div class="view">
+  <div class="greet" style="padding-top:12px"><h2>Goals</h2><p>Whatever is left of your daily allowance goes to Goa Trip.</p></div>
+  <section class="card hero" aria-label="Goa Trip">
+    <div class="row"><div class="tile acc">${ic('plane',22)}</div><div class="grow"><div class="t1">Goa Trip</div><div class="t2">By 15 Feb · 11 weeks left</div></div><span class="tag mint">Default</span></div>
+    <div class="row" style="flex-direction:column;align-items:stretch;gap:12px"><div class="big">${rs(now)}<span class="of">of ₹40,000</span></div><div class="goal-meter"><i style="width:${pct}%"></i></div><span class="t2">${Math.floor(pct)}% there. ₹${weekly.toLocaleString('en-IN')} a week keeps you on track.</span></div>
+    ${sep}
+    <div class="row" style="justify-content:space-between"><span class="label">Saved this week</span><span class="value">${rs(week)}</span></div>
+    <div class="week" aria-label="Saved each day this week">${days.map(([d,v])=>`<div><i class="${v?'':'none'}" style="height:${Math.max(4,v/max*60)}px"></i><span>${d}</span></div>`).join('')}</div>
+  </section>
+  <h3 class="sec">Other goals</h3>
+  <section class="card" style="padding:6px 18px">
+    <div class="row" style="padding:12px 0"><div class="tile">${ic('target')}</div><div class="grow stack" style="gap:6px"><div class="row" style="justify-content:space-between"><span class="t1">Emergency fund</span><span class="value">₹18,000</span></div><div class="goal-meter"><i style="width:36%"></i></div><span class="t2">36% of ₹50,000 · ₹2,000 on every payday</span></div></div>${sep}
+    <div class="row" style="padding:12px 0"><div class="tile">${ic('bag')}</div><div class="grow stack" style="gap:6px"><div class="row" style="justify-content:space-between"><span class="t1">New laptop</span><span class="value">₹6,200</span></div><div class="goal-meter"><i style="width:8%"></i></div><span class="t2">8% of ₹80,000 · no auto-save yet</span></div></div>
+  </section>
+  <button class="btn btn-secondary block" data-a="toast:Adding goals is outside this prototype">Add a goal</button>
+  </div>`;
+}
+
+/* ---------------- profile ---------------- */
+function sw(key,label){return `<button class="switch" role="switch" aria-checked="${S.prefs[key]}" aria-label="${label}" data-a="pref:${key}"></button>`}
+function profile(){
+  const checks=[['c9','Morning plan','9:00 AM'],['c14','Midday check-in','2:00 PM'],['c17','Evening wind-down','5:00 PM'],['c22','Night summary','10:30 PM']];
+  return `<div class="view">
+  <div class="profile-head" style="padding-top:12px"><div class="avatar" style="background:#7C4A2D">R</div><div class="grow"><h2 style="font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.02em">Riya</h2><div class="t2">Product designer · Northstar Labs</div></div></div>
+  <section class="card" style="padding:4px 18px">
+    <div class="row setting"><span class="grow t2">Account</span><span class="value">OneBanc savings <span class="id">•• 2291</span></span></div>${sep}
+    <button class="row setting tap" data-a="toast:UPI ID copied"><span class="grow t2">UPI ID</span><span class="id" style="font-size:13px">riya@onebanc</span></button>${sep}
+    <div class="row setting"><span class="grow t2">Salary</span><span class="value">1st of every month</span></div>
+  </section>
+  <h3 class="sec">Daily allowance</h3>
+  <section class="card" style="padding:4px 18px">
+    <div class="row setting"><span class="grow t1" style="font-weight:500">Cushion kept aside</span><span class="value">₹2,000</span></div>${sep}
+    <div class="row setting"><span class="grow t1" style="font-weight:500">Leftovers go to</span><span class="value">Goa Trip</span></div>${sep}
+    <div class="row setting"><div class="grow"><div class="t1" style="font-weight:500">Weekend boost</div><div class="t2">Adds unspent weekday money to Saturday</div></div>${sw('boost','Weekend boost')}</div>
+  </section>
+  <h3 class="sec">Check-ins</h3>
+  <section class="card" style="padding:4px 18px">
+    ${checks.map(([k,l,t],i)=>`${i?sep:''}<div class="row setting"><div class="grow"><div class="t1" style="font-weight:500">${l}</div><div class="t2"><span class="id">${t}</span></div></div>${sw(k,l)}</div>`).join('')}
+  </section>
+  <p class="t2" style="margin-top:-8px">Your home screen changes at these times, even with alerts off.</p>
+  <h3 class="sec">League and security</h3>
+  <section class="card" style="padding:4px 18px">
+    <div class="row setting"><div class="grow"><div class="t1" style="font-weight:500">Show my rank</div><div class="t2">Only people you invite can see it</div></div>${sw('rank','Show my rank')}</div>${sep}
+    <div class="row setting"><div class="grow"><div class="t1" style="font-weight:500">App lock</div><div class="t2">Fingerprint or PIN when you open OneBanc</div></div>${sw('lock','App lock')}</div>
+  </section>
+  <button class="btn btn-secondary block" data-a="toast:Signing out is outside this prototype">Sign out</button>
+  </div>`;
+}
+
+/* ---------------- sheets ---------------- */
+function sheet(){
+  if(!S.sheet) return '';
+  let body='';
+  if(S.sheet==='topup') body=`<div class="row"><h3 class="grow">Top up metro card</h3><button class="icon-btn" style="background:#F2F4F1" data-a="sheet:" aria-label="Close">${ic('x')}</button></div>
+    <div class="row"><div class="tile acc">${ic('train',22)}</div><div class="grow"><div class="t1">Delhi Metro card</div><div class="t2">Ending <span class="id">4821</span> · ₹38 on the card</div></div></div>
+    <div><div class="label" style="margin-bottom:10px">Amount</div><div class="chips">${[100,200,500].map(a=>`<button class="chip" aria-pressed="${S.topup===a}" data-a="amt:${a}">₹${a}</button>`).join('')}</div></div>
+    <div class="row t2" style="gap:8px;color:var(--green);font-weight:500">${ic('check',16,2.4)}<span>Counts as ₹40 a day in your allowance, not ₹${S.topup} today</span></div>
+    <div class="row" style="padding:12px 14px;background:var(--sunken);border-radius:12px"><span class="grow t2">Pay from</span><span class="t1" style="font-size:14px">OneBanc savings <span class="id">•• 2291</span></span></div>
+    <button class="btn btn-primary block" style="height:52px" data-a="topup-pay">Pay ₹${S.topup}</button>`;
+  if(S.sheet==='topup-done') body=`<div class="done-mark">${ic('check',30,2.6)}</div>
+    <div class="center stack" style="gap:6px"><h3>Card topped up</h3><p class="t2">₹${38+S.topup} is on your metro card. ₹40 counts today and the rest is spread over the next 4 days.</p></div>
+    <button class="btn btn-primary block" style="height:52px" data-a="sheet:">Done</button>`;
+  if(S.sheet==='split'){const n=Object.values(S.people).filter(Boolean).length;body=`<div class="row"><h3 class="grow">Split Burma Burma</h3><button class="icon-btn" style="background:#F2F4F1" data-a="sheet:" aria-label="Close">${ic('x')}</button></div>
+    <p class="t2" style="margin-top:-8px">₹1,160 split equally between 4 people, ₹290 each.</p>
+    <div>
+      <div class="row prow"><div class="avatar sm" style="background:#7C4A2D">R</div><div class="grow"><div class="t1">You</div><div class="t2">Already paid</div></div><span class="amt">₹290</span></div>
+      ${[['K','Kabir','#3D6B9E'],['N','Neha','#B0507A'],['A','Arjun','#B88326']].map(([k,n,c])=>`${sep}<button class="row prow tap" role="checkbox" aria-checked="${S.people[k]}" data-a="person:${k}"><div class="avatar sm" style="background:${c}">${k}</div><div class="grow"><div class="t1">${n}</div><div class="t2">${S.people[k]?'Gets a UPI request':'Not included'}</div></div><span class="amt" style="margin-right:10px;color:${S.people[k]?'var(--ink)':'#A3A9A3'}">₹290</span><span class="check">${ic('check',15,3)}</span></button>`).join('')}
+    </div>
+    <button class="btn btn-primary block" style="height:52px" data-a="split-send" ${n?'':'disabled'}>${n?`Send requests for ₹${(290*n).toLocaleString('en-IN')}`:'Choose at least one person'}</button>`;}
+  if(S.sheet==='split-done'){const names=[['K','Kabir'],['N','Neha'],['A','Arjun']].filter(([k])=>S.people[k]).map(x=>x[1]);const list=names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names[0];body=`<div class="done-mark">${ic('send',28,2.2)}</div>
+    <div class="center stack" style="gap:6px"><h3>Requests sent</h3><p class="t2">${list} will get a UPI request for ₹290${names.length>1?' each':''}. You will see it here when they pay.</p></div>
+    <button class="btn btn-primary block" style="height:52px" data-a="sheet:">Done</button>`;}
+  if(S.sheet==='nightsave') body=`<div class="row"><h3 class="grow">Save tonight’s ₹60</h3><button class="icon-btn" data-a="sheet:" aria-label="Close">${ic('x')}</button></div>
+    <p class="t2" style="margin-top:-8px">Moves ₹60 to Goa Trip now instead of at midnight. Anything you spend after this comes from your balance.</p>
+    <div class="row" style="padding:12px 14px;background:var(--sunken);border-radius:12px"><div class="tile acc">${ic('plane')}</div><div class="grow"><div class="t1">Goa Trip</div><div class="t2">₹28,840 → ₹28,900</div></div><span class="tag mint">+6 XP</span></div>
+    <button class="btn btn-primary block" data-a="night-save">Save ₹60 to Goa Trip</button>
+    <button class="btn btn-secondary block" data-a="sheet:">Keep it till midnight</button>`;
+  if(S.sheet==='nightsave-done') body=`<div class="done-mark">${ic('check',28,2.6)}</div>
+    <div class="center stack" style="gap:6px"><h3>Friday closed</h3><p class="t2">You saved ₹400 today. Your Saturday plan will be ready at 9:00 AM.</p></div>
+    <button class="btn btn-primary block" data-a="sheet:">Done</button>`;
+  return `<div class="scrim" data-a="sheet:"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${body}</div>`;
+}
+
+/* ---------------- closed full screen ---------------- */
+function closedScreen(){
+  const xp=xpFor(S.savedAmt), passes=BASE_XP+xp>NEHA_XP, pct=(GOAL_NOW+S.savedAmt)/GOAL*100, before=GOAL_NOW/GOAL*100;
+  return `<div class="closed" role="dialog" aria-label="Day closed">
+    <div class="row" style="justify-content:flex-end"><button class="icon-btn" data-a="go:home" aria-label="Close">${ic('x')}</button></div>
+    <div class="done-mark">${ic('check',34,2.6)}</div>
+    <div class="greet center" style="gap:8px"><h2>${rs(S.savedAmt)} saved<br>to Goa Trip</h2><p>Friday is closed. ${rs(LEFT_EVE-S.savedAmt)} stays free for tonight.</p></div>
+    <section class="card stack">
+      <div class="row" style="justify-content:space-between"><span class="t1">Goa Trip</span><span class="t2">${rs(GOAL_NOW+S.savedAmt)} of ₹40,000</span></div>
+      <div class="progress"><i id="prog" style="width:${before}%" data-to="${pct}"></i></div>
+      <span class="t2">${Math.floor(pct)}% there, up from ${Math.floor(before)}% this morning</span>
+    </section>
+    <div class="trio"><div><b>7 days</b><span>Streak</span></div><div><b>+${xp} XP</b><span>Earned today</span></div><div><b>${passes?'3rd':'4th'}</b><span>Gold League</span></div></div>
+    <p class="t2 center">${passes?'You passed Neha. The top 3 move up to Platinum on Sunday.':`${NEHA_XP-BASE_XP-xp+1} more XP would have passed Neha.`}</p>
+    <div class="stack" style="gap:10px;margin-top:auto"><button class="btn btn-primary block" style="height:52px" data-a="go:league">See the league</button><button class="btn btn-secondary block" style="height:52px" data-a="go:home">Back to home</button></div>
+  </div>`;
+}
+
+function nav(){const cur=['league','goals','profile'].includes(S.screen)?S.screen:'home';return `<nav class="nav" aria-label="Main">
+  <button data-a="go:home" ${cur==='home'?'aria-current="page"':''}>${ic('home',24,cur==='home'?2.1:1.8)}Home</button>
+  <button data-a="go:league" ${cur==='league'?'aria-current="page"':''}>${ic('trophy',24,cur==='league'?2.1:1.8)}League</button>
+  <button data-a="toast:Scan & pay is outside this prototype" aria-label="Scan and pay"><span class="scan">${ic('scan',26,2)}</span></button>
+  <button data-a="go:goals" ${cur==='goals'?'aria-current="page"':''}>${ic('target',24,cur==='goals'?2.1:1.8)}Goals</button>
+  <button data-a="go:profile" ${cur==='profile'?'aria-current="page"':''}>${ic('user',24,cur==='profile'?2.1:1.8)}Profile</button>
+</nav>`}
+
+const STEPS=[['9:00 · Top up the metro card',()=>S.toppedUp,'time:9'],['9:00 · Pay for chai',()=>S.chaiPaid,'time:9'],['2:00 · Split the team lunch',()=>S.splitSent,'time:14'],['5:00 · Save what is left',()=>S.closed,'time:17'],['5:00 · Check the league',()=>S._sawLeague,'time:17'],['10:30 · Save the last ₹60',()=>S.nightSaved,'time:22'],['Any time · Open Goals and Profile',()=>S._sawGoals&&S._sawProfile,'go:goals']];
+function render(keepScroll){
+  const sc=$phone.querySelector('.scroll');const y=keepScroll&&sc?sc.scrollTop:0;
+  $phone.dataset.time=S.time;
+  const main=S.screen==='league'?league():S.screen==='goals'?goals():S.screen==='profile'?profile():S.time===9?morning():S.time===14?midday():S.time===17?evening():night();
+  $phone.innerHTML=`<div class="status"><span>${TIMES[S.time]}</span>${SYS}</div><div class="scroll">${main}</div>${S.screen==='closed'?closedScreen():''}${S.screen==='closed'?'':nav()}${sheet()}`;
+  const nsc=$phone.querySelector('.scroll');if(nsc)nsc.scrollTop=y;
+  if(!document.body.classList.contains('static'))history.replaceState(null,'','#'+HASH[S.time]);
+  document.querySelector('meta[name=theme-color]').content=S.time===22?'#0E1310':'#F2F3F6';
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='time:'+S.time));
+  document.getElementById('steps').innerHTML=STEPS.map(([t,f,a],i)=>`<li class="${f()?'done':''}"><button data-a="${a}"><span class="n">${f()?'✓':i+1}</span>${t}</button></li>`).join('');
+  const prog=document.getElementById('prog');if(prog)requestAnimationFrame(()=>requestAnimationFrame(()=>prog.style.width=prog.dataset.to+'%'));
+  const sl=document.getElementById('slider');
+  if(sl)sl.addEventListener('input',e=>{S.save=+e.target.value;const keep=LEFT_EVE-S.save;sl.style.setProperty('--p',keep/LEFT_EVE*100+'%');document.getElementById('keep').textContent=rs(keep);document.getElementById('save').textContent=rs(S.save);document.getElementById('reward').textContent=rewardLine(S.save);document.getElementById('closeBtn').textContent=S.save?`Save ${rs(S.save)} to Goa Trip`:'Keep it all for tonight';});
+}
+let tt;function toast(m){$phone.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.textContent=m;$phone.appendChild(t);clearTimeout(tt);tt=setTimeout(()=>t.remove(),2500)}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');
+  if(!el){ if(e.target.closest('#phone')){$phone.classList.remove('hint');void $phone.offsetWidth;$phone.classList.add('hint');} return; }
+  const [k,v]=el.dataset.a.split(/:(.*)/s);
+  switch(k){
+    case 'time': setTime(+v);break;
+    case 'go': if(v==='league')S._sawLeague=true;if(v==='goals')S._sawGoals=true;if(v==='profile')S._sawProfile=true;S.screen=v;S.sheet=null;render();break;
+    case 'night-save': S.nightSaved=true;S.sheet='nightsave-done';render(true);break;
+    case 'quiet': S.quiet=!S.quiet;render(true);break;
+    case 'pref': S.prefs[v]=!S.prefs[v];render(true);break;
+    case 'sheet': S.sheet=v||null;render(true);break;
+    case 'amt': S.topup=+v;render(true);break;
+    case 'topup-pay': S.toppedUp=true;S.sheet='topup-done';render(true);break;
+    case 'chai': S.chaiPaid=true;render(true);toast('Paid ₹60 to Chai Point');break;
+    case 'person': S.people[v]=!S.people[v];render(true);break;
+    case 'split-send': S.splitSent=true;S.sheet='split-done';render(true);break;
+    case 'cap': S.capSet=true;render(true);toast('Evening cap set to ₹500');break;
+    case 'commute': S.commute=v;render(true);break;
+    case 'close': if(!S.save){toast('Kept ₹640 for tonight');break;}S.savedAmt=S.save;S.closed=true;S.screen='closed';render();break;
+    case 'undo': S.closed=false;S.savedAmt=0;render(true);toast('Savings moved back to today');break;
+    case 'remind': S.reminded=true;render(true);toast('Reminder sent to Neha');break;
+    case 'toast': toast(v);break;
+    case 'reset': S=initial();render();break;
+  }
+});
+function setTime(t){S.time=t;S.screen='home';S.sheet=null;if(t>=14){S.toppedUp=true;S.chaiPaid=true;}if(t>=17)S.splitSent=true;if(t>=22&&!S.closed){S.closed=true;S.savedAmt=340;S.save=340;}render();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render(true);return;}if(e.target.closest('input'))return;const m={'1':9,'2':14,'3':17,'4':22}[e.key];if(m)setTime(m);});
+
+/* static mode for mockup export: ?s=<state> */
+const st=new URLSearchParams(location.search).get('s');
+if(st){document.body.classList.add('static');
+  const presets={
+    'morning':{},
+    'topup':{sheet:'topup'},
+    'topup-done':{toppedUp:true,sheet:'topup-done'},
+    'midday':{time:14,toppedUp:true,chaiPaid:true},
+    'split':{time:14,toppedUp:true,chaiPaid:true,sheet:'split'},
+    'split-done':{time:14,toppedUp:true,chaiPaid:true,splitSent:true,sheet:'split-done'},
+    'evening':{time:17,toppedUp:true,chaiPaid:true,splitSent:true},
+    'closed':{time:17,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,screen:'closed'},
+    'league':{time:17,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,screen:'league'},
+    'evening-closed':{time:17,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340},
+    'night':{time:22,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340},
+    'nightsave':{time:22,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,sheet:'nightsave'},
+    'nightsave-done':{time:22,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,nightSaved:true,sheet:'nightsave-done'},
+    'night-closed':{time:22,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,nightSaved:true},
+    'goals':{screen:'goals'},'profile':{screen:'profile'},
+    'goals-night':{time:22,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,screen:'goals'},
+    'profile-night':{time:22,screen:'profile'},
+    'league-night':{time:22,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,screen:'league'}
+  };Object.assign(S,presets[st]||{});render();}
+else{const t={morning:9,afternoon:14,evening:17,night:22}[location.hash.slice(1)];if(t&&t!==9)setTime(t);else render();}
+</script>
+</body>
+</html>
