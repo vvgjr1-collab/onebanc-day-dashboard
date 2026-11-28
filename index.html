@@ -55,6 +55,9 @@ const I = {
   target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',
+  qr:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   chev:'<path d="m9 18 6-6-6-6"/>',
   left:'<path d="m15 18-6-6 6-6"/>',
   x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
@@ -81,7 +84,7 @@ const $phone=document.getElementById('phone');
 
 function morningLeft(){return ALLOW-(S.toppedUp?40:0)-(S.chaiPaid?60:0)}
 function ring(p){return `<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p*100)}" aria-label="Share of today left"><i style="width:${p*100}%"></i></div>`}
-function topBar(dot){return `<div class="top"><div class="brand">${LOGO}<span>Fri, 27 Nov</span></div><div class="row" style="gap:10px"><button class="icon-btn" data-a="toast:Notifications are outside this prototype" aria-label="Notifications">${ic('bell')}${dot?'<span class="dot"></span>':''}</button><div class="avatar" style="background:#7C4A2D" aria-label="Riya">R</div></div></div>`}
+function topBar(dot){return `<div class="top"><div class="brand">${LOGO}<span>Fri, 27 Nov</span></div><div class="row" style="gap:10px"><button class="icon-btn" data-a="toast:Notifications are outside this prototype" aria-label="Notifications">${ic('bell')}${dot?'<span class="dot"></span>':''}</button><button class="icon-btn" data-a="sheet:qr" aria-label="Show my QR code">${ic('qr')}</button></div></div>`}
 function greet(_,h,p){return `<div class="greet"><h2>${h}</h2><p>${p}</p></div>`}
 function linkRow(tile,t1,t2,action,tileCls='gold'){return `<button class="card tap row" data-a="${action}" style="padding:14px 16px"><div class="tile ${tileCls}">${ic(tile)}</div><div class="grow"><div class="t1">${t1}</div><div class="t2">${t2}</div></div><span class="chev">${ic('chev',18)}</span></button>`}
 function txn(k,cls,t1,t2,amt,pos,tag){return `<div class="row" style="padding:10px 0"><div class="tile ${cls}">${ic(k)}</div><div class="grow"><div class="t1" style="font-weight:500">${t1}</div><div class="t2">${t2}</div></div><div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="amt ${pos?'pos':''}">${amt}</span>${tag||''}</div></div>`}
@@ -321,6 +324,13 @@ function profile(){
   </div>`;
 }
 
+/* ---------------- my QR ---------------- */
+function qrSvg(){const n=25,c=8,cells=[];let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  const finder=(x,y)=>x<7&&y<7||x>=n-7&&y<7||x<7&&y>=n-7;const inF=(x,y)=>{for(const [fx,fy] of [[0,0],[n-7,0],[0,n-7]]){const dx=x-fx,dy=y-fy;if(dx>=0&&dx<7&&dy>=0&&dy<7)return dx===0||dx===6||dy===0||dy===6||(dx>=2&&dx<=4&&dy>=2&&dy<=4);}return null;};
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=inF(x,y);const mid=x>=10&&x<=14&&y>=10&&y<=14;const sep=(x<8&&y<8)||(x>=n-8&&y<8)||(x<8&&y>=n-8);
+    if(f===true||(f===null&&!sep&&!mid&&rnd()>.52))cells.push(`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}"/>`);}
+  return `<svg viewBox="0 0 ${n*c} ${n*c}" width="200" height="200" shape-rendering="crispEdges" aria-hidden="true"><g fill="#121712">${cells.join('')}</g></svg>`;}
+
 /* ---------------- sheets ---------------- */
 function sheet(){
   if(!S.sheet) return '';
@@ -344,6 +354,10 @@ function sheet(){
   if(S.sheet==='split-done'){const names=[['K','Kabir'],['N','Neha'],['A','Arjun']].filter(([k])=>S.people[k]).map(x=>x[1]);const list=names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names[0];body=`<div class="done-mark">${ic('send',28,2.2)}</div>
     <div class="center stack" style="gap:6px"><h3>Requests sent</h3><p class="t2">${list} will get a UPI request for ₹290${names.length>1?' each':''}. You will see it here when they pay.</p></div>
     <button class="btn btn-primary block" style="height:52px" data-a="sheet:">Done</button>`;}
+  if(S.sheet==='qr') body=`<div class="row"><h3 class="grow">My QR code</h3><button class="icon-btn" data-a="sheet:" aria-label="Close">${ic('x')}</button></div>
+    <p class="t2" style="margin-top:-8px">Anyone can scan this with a UPI app to pay you.</p>
+    <div class="qr-card"><div class="qr">${qrSvg()}<span class="qr-logo">${LOGO}</span></div><div class="t1" style="color:#121712">Riya</div><span class="id" style="color:#687068;font-size:13px">riya@onebanc</span></div>
+    <div class="row" style="gap:10px"><button class="btn btn-primary grow" data-a="toast:Share is outside this prototype">${ic('share',16,2)} Share QR</button><button class="btn btn-secondary grow" data-a="toast:UPI ID copied">${ic('copy',16,2)} Copy UPI ID</button></div>`;
   if(S.sheet==='nightsave') body=`<div class="row"><h3 class="grow">Save tonight’s ₹60</h3><button class="icon-btn" data-a="sheet:" aria-label="Close">${ic('x')}</button></div>
     <p class="t2" style="margin-top:-8px">Moves ₹60 to Goa Trip now instead of at midnight. Anything you spend after this comes from your balance.</p>
     <div class="row" style="padding:12px 14px;background:var(--sunken);border-radius:12px"><div class="tile acc">${ic('plane')}</div><div class="grow"><div class="t1">Goa Trip</div><div class="t2">₹28,840 → ₹28,900</div></div><span class="tag mint">+6 XP</span></div>
@@ -444,6 +458,7 @@ if(st){document.body.classList.add('static');
     'nightsave':{time:22,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,sheet:'nightsave'},
     'nightsave-done':{time:22,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,nightSaved:true,sheet:'nightsave-done'},
     'night-closed':{time:22,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,nightSaved:true},
+    'qr':{sheet:'qr'},'qr-night':{time:22,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,sheet:'qr'},
     'goals':{screen:'goals'},'profile':{screen:'profile'},
     'goals-night':{time:22,toppedUp:true,chaiPaid:true,splitSent:true,closed:true,savedAmt:340,screen:'goals'},
     'profile-night':{time:22,screen:'profile'},

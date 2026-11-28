@@ -289,3 +289,9 @@ body.static *,body.static *::before,body.static *::after{animation:none!importan
   .phone{width:100vw;height:calc(100dvh - 60px);border-radius:0;border-left:0;border-right:0;border-bottom:0}
 }
 body.static .phone{width:390px;height:844px;border-radius:var(--r-device)}
+
+/* my QR sheet: the code always sits on white so it can be scanned at night too */
+.qr-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 16px 20px;border-radius:var(--r-lg);background:#FFFFFF;border:1px solid var(--border)}
+.qr{position:relative;width:200px;height:200px;margin-bottom:10px}
+.qr svg{display:block}
+.qr-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center}

@@ -2,7 +2,7 @@
 
 A OneBanc home screen that changes through the day: a daily spending allowance, timely nudges, and a savings league with colleagues.
 
-**Live prototype:** https://YOUR-GITHUB-USERNAME.github.io/onebanc-day-dashboard/
+**Live prototype:** https://vvgjr1-collab.github.io/onebanc-day-dashboard/
 
 Design concept made for a OneBanc internship assignment. It is not an official OneBanc product. Riya, her colleagues and every amount are made up.
 
@@ -12,12 +12,12 @@ Open the link on a laptop or a phone. Pick a time of day, then use the screen li
 
 | Time | Link | What to try |
 |---|---|---|
-| 9:00 AM | [`#morning`](https://YOUR-GITHUB-USERNAME.github.io/onebanc-day-dashboard/#morning) | Top up the metro card, pay for chai |
-| 2:00 PM | [`#afternoon`](https://YOUR-GITHUB-USERNAME.github.io/onebanc-day-dashboard/#afternoon) | Split the team lunch, set an evening cap |
-| 5:00 PM | [`#evening`](https://YOUR-GITHUB-USERNAME.github.io/onebanc-day-dashboard/#evening) | Drag the keep/save slider, close the day, check the league |
-| 10:30 PM | [`#night`](https://YOUR-GITHUB-USERNAME.github.io/onebanc-day-dashboard/#night) | Save the last ₹60, turn on quiet hours |
+| 9:00 AM | [`#morning`](https://vvgjr1-collab.github.io/onebanc-day-dashboard/#morning) | Top up the metro card, pay for chai |
+| 2:00 PM | [`#afternoon`](https://vvgjr1-collab.github.io/onebanc-day-dashboard/#afternoon) | Split the team lunch, set an evening cap |
+| 5:00 PM | [`#evening`](https://vvgjr1-collab.github.io/onebanc-day-dashboard/#evening) | Drag the keep/save slider, close the day, check the league |
+| 10:30 PM | [`#night`](https://vvgjr1-collab.github.io/onebanc-day-dashboard/#night) | Save the last ₹60, turn on quiet hours |
 
-Goals, Profile and League are in the tab bar at any time. Keys 1–4 switch the time of day on a laptop.
+Goals, Profile and League are in the tab bar at any time. The QR button at the top shows your own UPI QR code. Keys 1–4 switch the time of day on a laptop.
 
 ## The idea
 
