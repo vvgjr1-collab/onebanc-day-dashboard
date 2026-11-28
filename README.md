@@ -2,6 +2,8 @@
 
 A OneBanc home screen that changes through the day: a daily spending allowance, timely nudges, and a savings league with colleagues.
 
+**Designed and built by Varun Gomatam** ([@vvgjr1-collab](https://github.com/vvgjr1-collab)).
+
 **Live prototype:** https://vvgjr1-collab.github.io/onebanc-day-dashboard/
 
 Design concept made for a OneBanc internship assignment. It is not an official OneBanc product. Riya, her colleagues and every amount are made up.
@@ -46,3 +48,11 @@ node serve.mjs
 ```
 
 Then open http://127.0.0.1:5317/. No build step and no dependencies.
+
+## Credit and copyright
+
+© 2026 Varun Gomatam. All rights reserved.
+
+The concept, design, copy, screens and code in this repository are my original work, made for a OneBanc internship application. You may view them and the live prototype to evaluate the work. Copying, reusing, modifying or redistributing any part of it requires my written permission. See [LICENSE](LICENSE).
+
+"OneBanc" and its logo belong to their owner and appear only to present the concept.

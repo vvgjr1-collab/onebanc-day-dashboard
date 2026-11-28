@@ -1,11 +1,18 @@
 <!doctype html>
+<!--
+  OneBanc day dashboard: design concept and prototype
+  Copyright (c) 2026 Varun Gomatam. All rights reserved.
+  Do not copy, reuse or redistribute without written permission. See LICENSE.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OneBanc day dashboard · clickable prototype</title>
+<title>OneBanc day dashboard · prototype by Varun Gomatam</title>
+<meta name="author" content="Varun Gomatam">
+<meta name="copyright" content="© 2026 Varun Gomatam. All rights reserved.">
 <meta name="description" content="A OneBanc home screen that changes through the day: a daily spending allowance, timely nudges, and a savings league with colleagues. Clickable prototype.">
-<meta property="og:title" content="OneBanc day dashboard · clickable prototype">
+<meta property="og:title" content="OneBanc day dashboard · prototype by Varun Gomatam">
 <meta property="og:description" content="A OneBanc home screen that changes through the day: a daily spending allowance, timely nudges, and a savings league with colleagues.">
 <meta name="theme-color" content="#F2F3F6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Ccircle cx='8' cy='13.5' r='6' stroke='%23C59A3D' stroke-width='3.4' fill='none'/%3E%3Ccircle cx='20.5' cy='13.5' r='6' stroke='%23A3A7AC' stroke-width='3.4' fill='none'/%3E%3Cpath d='M14.5 13.5V2.5' stroke='%23A3A7AC' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -16,6 +23,7 @@
   <aside class="side" aria-label="Prototype controls">
     <div>
       <h1>OneBanc day dashboard</h1>
+      <p class="byline">Designed and built by <a href="https://github.com/vvgjr1-collab" target="_blank" rel="noopener">Varun Gomatam</a></p>
       <p class="intro" style="margin-top:12px">A OneBanc home screen that changes through the day: a daily spending allowance, timely nudges, and a savings league with colleagues. Pick a time, then use the screen as you would on a phone.</p>
     </div>
     <div>
@@ -32,11 +40,12 @@
       <ol class="steps" id="steps"></ol>
     </div>
     <button class="link" data-a="reset">Start over</button>
-    <p class="about"><b>About this prototype.</b> Design concept made for a OneBanc internship assignment, not an official OneBanc product. Riya, her colleagues and every amount are made up. Keys 1–4 switch the time of day.</p>
+    <p class="about"><b>About this prototype.</b> Design concept by Varun Gomatam for a OneBanc internship assignment, not an official OneBanc product. Riya, her colleagues and every amount are made up. Keys 1–4 switch the time of day.</p>
   </aside>
 
   <div class="phone" id="phone" data-time="9" aria-live="polite"></div>
 </div>
+<footer class="credit">© 2026 Varun Gomatam. All rights reserved. Design, copy and code may not be copied or reused without written permission. OneBanc is a trademark of its owner; this is a concept, not an official OneBanc product.</footer>
 
 <script>
 const I = {
@@ -321,6 +330,7 @@ function profile(){
     <div class="row setting"><div class="grow"><div class="t1" style="font-weight:500">App lock</div><div class="t2">Fingerprint or PIN when you open OneBanc</div></div>${sw('lock','App lock')}</div>
   </section>
   <button class="btn btn-secondary block" data-a="toast:Signing out is outside this prototype">Sign out</button>
+  <p class="fine">Concept by Varun Gomatam · © 2026 · All rights reserved</p>
   </div>`;
 }
 
